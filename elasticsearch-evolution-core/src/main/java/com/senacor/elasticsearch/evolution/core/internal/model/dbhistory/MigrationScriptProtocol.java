@@ -4,7 +4,6 @@ import com.senacor.elasticsearch.evolution.core.api.migration.MigrationVersion;
 import com.senacor.elasticsearch.evolution.core.internal.model.FileNameInfo;
 import lombok.Getter;
 import lombok.NonNull;
-
 import java.time.OffsetDateTime;
 import java.util.Objects;
 
@@ -78,92 +77,62 @@ public class MigrationScriptProtocol implements FileNameInfo, Comparable<Migrati
     private boolean locked = true;
 
     public MigrationScriptProtocol setVersion(String version) {
-        this.version = MigrationVersion.fromVersion(version);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setVersion(@NonNull MigrationVersion version) {
-        this.version = version;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setIndexName(String indexName) {
-        this.indexName = indexName;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setDescription(@NonNull String description) {
-        this.description = description;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setScriptName(@NonNull String scriptName) {
-        this.scriptName = scriptName;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setChecksum(int checksum) {
-        this.checksum = checksum;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setExecutionTimestamp(@NonNull OffsetDateTime executionTimestamp) {
-        this.executionTimestamp = executionTimestamp;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setExecutionRuntimeInMillis(int executionRuntimeInMillis) {
-        this.executionRuntimeInMillis = executionRuntimeInMillis;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setSuccess(boolean success) {
-        this.success = success;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptProtocol setLocked(boolean locked) {
-        this.locked = locked;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        final MigrationScriptProtocol other = (MigrationScriptProtocol) obj;
-        return Objects.equals(this.version, other.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int compareTo(MigrationScriptProtocol o) {
-        if (o == null) {
-            return 1;
-        }
-        return version.compareTo(o.version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "MigrationScriptProtocol{" +
-                "version=" + version +
-                ", indexName='" + indexName + '\'' +
-                ", description='" + description + '\'' +
-                ", scriptName='" + scriptName + '\'' +
-                ", checksum=" + checksum +
-                ", executionTimestamp=" + executionTimestamp +
-                ", executionRuntimeInMillis=" + executionRuntimeInMillis +
-                ", success=" + success +
-                ", locked=" + locked +
-                '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

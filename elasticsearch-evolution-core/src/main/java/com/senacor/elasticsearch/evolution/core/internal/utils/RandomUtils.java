@@ -10,9 +10,6 @@ public class RandomUtils {
     private static final Random RANDOM = new Random();
 
     public static int getRandomInt(int min, int max) {
-        if (min == max) {
-            return min;
-        }
-        return RANDOM.nextInt(max - min) + min;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

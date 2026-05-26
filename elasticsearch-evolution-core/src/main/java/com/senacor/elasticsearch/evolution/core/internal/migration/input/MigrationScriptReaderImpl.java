@@ -12,7 +12,6 @@ import io.github.classgraph.*;
 import lombok.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -38,14 +37,21 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
     private static final Logger logger = LoggerFactory.getLogger(MigrationScriptReaderImpl.class);
 
     private static final String CLASSPATH_PREFIX = "classpath:";
+
     private static final String FILE_PREFIX = "file:";
 
     private final List<String> locations;
+
     private final Charset encoding;
+
     private final String esMigrationPrefix;
+
     private final List<String> esMigrationSuffixes;
+
     private final String lineSeparator;
+
     private final boolean trimTrailingNewlineInMigrations;
+
     @NonNull
     private final ElasticsearchEvolutionConfig config;
 
@@ -71,38 +77,22 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
      */
     @Override
     public List<RawMigrationScript<?>> read() {
-        final Stream<RawMigrationScript<?>> rarMigrationsFromLocations = this.locations.stream()
-                .flatMap(location -> {
-                    try {
-                        return readFromLocation(location);
-                    } catch (URISyntaxException | IOException e) {
-                        throw new MigrationException(
-                                "couldn't read migrations from %s".formatted(location), e);
-                    }
-                });
-        final Stream<RawMigrationScript<?>> rarMigrationsFromCustomJavaMigrationsClassProvider = readFromCustomJavaMigrationsClassProvider(config.getJavaMigrationClassProvider());
-        final Stream<RawMigrationScript<?>> additionalRawJavaMigrations = config.getJavaMigrations().stream()
-                .map(this::createRawMigrationScript);
-        return Stream.concat(Stream.concat(rarMigrationsFromLocations, rarMigrationsFromCustomJavaMigrationsClassProvider), additionalRawJavaMigrations)
-                .distinct()
-                .toList();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Stream<RawMigrationScript<?>> readFromCustomJavaMigrationsClassProvider(ClassProvider<JavaMigration> customJavaMigrationsClassProvider) {
         if (null == customJavaMigrationsClassProvider) {
             return Stream.empty();
         }
-        return customJavaMigrationsClassProvider.apply(config).stream()
-                .map(javaMigrationClass -> {
-                    logger.debug("reading JavaMigration '{}' from custom JavaMigrations ClassProvider...", javaMigrationClass.getName());
-                    try {
-                        final JavaMigration javaMigrationInstance = javaMigrationClass.getDeclaredConstructor().newInstance();
-                        return createRawMigrationScript(javaMigrationInstance);
-                    } catch (NoSuchMethodException | InstantiationException | IllegalAccessException |
-                             InvocationTargetException e) {
-                        throw new MigrationException("Couldn't create instance of JavaMigration: " + javaMigrationClass.getName(), e);
-                    }
-                });
+        return customJavaMigrationsClassProvider.apply(config).stream().map(javaMigrationClass -> {
+            logger.debug("reading JavaMigration '{}' from custom JavaMigrations ClassProvider...", javaMigrationClass.getName());
+            try {
+                final JavaMigration javaMigrationInstance = javaMigrationClass.getDeclaredConstructor().newInstance();
+                return createRawMigrationScript(javaMigrationInstance);
+            } catch (NoSuchMethodException | InstantiationException | IllegalAccessException | InvocationTargetException e) {
+                throw new MigrationException("Couldn't create instance of JavaMigration: " + javaMigrationClass.getName(), e);
+            }
+        });
     }
 
     /**
@@ -114,17 +104,7 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
      * @throws IOException        if an I/O error is thrown when accessing the files at the location(s).
      */
     protected Stream<RawMigrationScript<?>> readFromLocation(String location) throws URISyntaxException, IOException {
-        if (location.startsWith(CLASSPATH_PREFIX)) {
-            return readScriptsFromClassPath(location);
-        } else if (location.startsWith(FILE_PREFIX)) {
-            return readScriptsFromFilesystem(location);
-        } else {
-            throw new MigrationException(("""
-                    could not read location path %s, \
-                    should look like this: %ses/migration or this: %s/home/scripts/migration\
-                    """).formatted(
-                    location, CLASSPATH_PREFIX, FILE_PREFIX));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Stream<RawMigrationScript<?>> readScriptsFromFilesystem(String location) throws IOException {
@@ -135,19 +115,15 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
             return Stream.empty();
         }
         Path path = Paths.get(uri);
-        return Files.find(path, 10, (pathToCheck, basicFileAttributes) ->
-                        !basicFileAttributes.isDirectory()
-                                && basicFileAttributes.size() > 0
-                                && isValidFilename(pathToCheck.getFileName().toString()))
-                .flatMap(file -> {
-                    logger.debug("reading migration script '{}' from filesystem...", file);
-                    String filename = file.getFileName().toString();
-                    try (BufferedReader reader = Files.newBufferedReader(file, this.encoding)) {
-                        return read(reader, filename);
-                    } catch (IOException e) {
-                        throw new MigrationException("can't read script from filesystem: " + file.getFileName(), e);
-                    }
-                });
+        return Files.find(path, 10, (pathToCheck, basicFileAttributes) -> !basicFileAttributes.isDirectory() && basicFileAttributes.size() > 0 && isValidFilename(pathToCheck.getFileName().toString())).flatMap(file -> {
+            logger.debug("reading migration script '{}' from filesystem...", file);
+            String filename = file.getFileName().toString();
+            try (BufferedReader reader = Files.newBufferedReader(file, this.encoding)) {
+                return read(reader, filename);
+            } catch (IOException e) {
+                throw new MigrationException("can't read script from filesystem: " + file.getFileName(), e);
+            }
+        });
     }
 
     private Stream<RawMigrationScript<?>> readScriptsFromClassPath(String location) {
@@ -156,54 +132,37 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
             // otherwise e.g. "...location_some_suffix" will also be found when search for "...location".
             location = location + "/";
         }
-
         final String locationWithoutPrefix = location.substring(CLASSPATH_PREFIX.length());
-
         List<RawMigrationScript<?>> res = new ArrayList<>();
         // scan for script resources
-        try (ScanResult scanResult = new ClassGraph()
-                .acceptPaths(locationWithoutPrefix)
-                .scan();
-             ResourceList resourceList = scanResult.getAllResources()) {
-
-            resourceList.filter(resource -> isValidFilename(Paths.get(resource.getPath()).getFileName().toString()))
-                    .forEach(resource -> {
-                        logger.debug("reading migration script '{}' from classpath...", resource);
-                        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(resource.load()), encoding))) {
-                            Path p = Paths.get(resource.getPath());
-                            res.addAll(read(bufferedReader, p.getFileName().toString()).toList());
-                        } catch (IOException e) {
-                            throw new MigrationException("can't read script from classpath: " + resource, e);
-                        }
-                    });
+        try (ScanResult scanResult = new ClassGraph().acceptPaths(locationWithoutPrefix).scan();
+            ResourceList resourceList = scanResult.getAllResources()) {
+            resourceList.filter(resource -> isValidFilename(Paths.get(resource.getPath()).getFileName().toString())).forEach(resource -> {
+                logger.debug("reading migration script '{}' from classpath...", resource);
+                try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(resource.load()), encoding))) {
+                    Path p = Paths.get(resource.getPath());
+                    res.addAll(read(bufferedReader, p.getFileName().toString()).toList());
+                } catch (IOException e) {
+                    throw new MigrationException("can't read script from classpath: " + resource, e);
+                }
+            });
         }
-
         if (null == config.getJavaMigrationClassProvider()) {
             // scan for JavaMigrations
-            String packageToScan = locationWithoutPrefix
-                    .substring(0, locationWithoutPrefix.length() - 1)
-                    .replace('/', '.');
-            try (ScanResult scanResult = new ClassGraph()
-                    .enableClassInfo()
-                    .enableMethodInfo()
-                    .acceptPackages(packageToScan)
-                    .scan()) {
-                scanResult.getClassesImplementing(JavaMigration.class)
-                        .filter(classInfo -> !classInfo.isAbstract())
-                        .filter(classInfo -> !classInfo.isInterface())
-                        .forEach(classInfo -> {
-                            logger.debug("reading JavaMigration '{}' ...", classInfo.getName());
-                            MethodInfo constructorInfo = findPublicNoArgsConstructor(classInfo)
-                                    .orElseThrow(() -> new MigrationException("JavaMigration " + classInfo.getName() + " does not have a public no-args constructor!"));
-                            final Constructor<?> constructor = constructorInfo.loadClassAndGetConstructor();
-                            final JavaMigration javaMigrationInstance;
-                            try {
-                                javaMigrationInstance = (JavaMigration) constructor.newInstance();
-                            } catch (Exception e) {
-                                throw new MigrationException("Couldn't create instance of JavaMigration: " + classInfo.getName(), e);
-                            }
-                            res.add(createRawMigrationScript(javaMigrationInstance));
-                        });
+            String packageToScan = locationWithoutPrefix.substring(0, locationWithoutPrefix.length() - 1).replace('/', '.');
+            try (ScanResult scanResult = new ClassGraph().enableClassInfo().enableMethodInfo().acceptPackages(packageToScan).scan()) {
+                scanResult.getClassesImplementing(JavaMigration.class).filter(classInfo -> !classInfo.isAbstract()).filter(classInfo -> !classInfo.isInterface()).forEach(classInfo -> {
+                    logger.debug("reading JavaMigration '{}' ...", classInfo.getName());
+                    MethodInfo constructorInfo = findPublicNoArgsConstructor(classInfo).orElseThrow(() -> new MigrationException("JavaMigration " + classInfo.getName() + " does not have a public no-args constructor!"));
+                    final Constructor<?> constructor = constructorInfo.loadClassAndGetConstructor();
+                    final JavaMigration javaMigrationInstance;
+                    try {
+                        javaMigrationInstance = (JavaMigration) constructor.newInstance();
+                    } catch (Exception e) {
+                        throw new MigrationException("Couldn't create instance of JavaMigration: " + classInfo.getName(), e);
+                    }
+                    res.add(createRawMigrationScript(javaMigrationInstance));
+                });
             }
         }
         return res.stream();
@@ -211,52 +170,25 @@ public class MigrationScriptReaderImpl implements MigrationScriptReader {
 
     private RawMigrationScript<JavaMigrationRequestContent> createRawMigrationScript(JavaMigration javaMigrationInstance) {
         final String fileName = javaMigrationInstance.getClass().getSimpleName();
-        if (javaMigrationInstance.getMetadata() == null
-                && !fileName.startsWith(this.esMigrationPrefix)) {
-            throw new MigrationException("JavaMigration " + javaMigrationInstance.getClass().getName() +
-                    " does not provide metadata and does not match migration file name pattern!");
+        if (javaMigrationInstance.getMetadata() == null && !fileName.startsWith(this.esMigrationPrefix)) {
+            throw new MigrationException("JavaMigration " + javaMigrationInstance.getClass().getName() + " does not provide metadata and does not match migration file name pattern!");
         }
-        return new RawMigrationScript<JavaMigrationRequestContent>()
-                .setFileName(fileName)
-                .setContent(new JavaMigrationRequestContent(javaMigrationInstance));
+        return new RawMigrationScript<JavaMigrationRequestContent>().setFileName(fileName).setContent(new JavaMigrationRequestContent(javaMigrationInstance));
     }
 
     private Optional<MethodInfo> findPublicNoArgsConstructor(ClassInfo classInfo) {
-        return classInfo.getDeclaredConstructorInfo()
-                .filter(ClassMemberInfo::isPublic)
-                .filter(constructorInfo -> constructorInfo.getParameterInfo().length == 0)
-                .stream()
-                .findFirst();
+        return classInfo.getDeclaredConstructorInfo().filter(ClassMemberInfo::isPublic).filter(constructorInfo -> constructorInfo.getParameterInfo().length == 0).stream().findFirst();
     }
 
     Stream<RawMigrationScript<ScriptMigrationContent>> read(BufferedReader reader, String filename) throws IOException {
-        StringBuilder sb = new StringBuilder();
-        int ch;
-        while ((ch = reader.read()) != -1) {
-            sb.append((char) ch);
-        }
-        // use static line separator ('\n' per default) to get predictable and system independent checksum later
-        String content = sb.toString().replaceAll("\\R", lineSeparator);
-
-        if (content.isEmpty()) {
-            return Stream.empty();
-        }
-
-        if (trimTrailingNewlineInMigrations && content.endsWith(lineSeparator)) {
-            content = content.substring(0, content.length() - lineSeparator.length());
-        }
-
-        return Stream.of(new RawMigrationScript<ScriptMigrationContent>().setFileName(filename).setContent(new ScriptMigrationContent(content)));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean hasValidSuffix(String path) {
-        return this.esMigrationSuffixes
-                .stream()
-                .anyMatch(suffix -> path.toLowerCase().endsWith(suffix.toLowerCase()));
+        return this.esMigrationSuffixes.stream().anyMatch(suffix -> path.toLowerCase().endsWith(suffix.toLowerCase()));
     }
 
     private boolean isValidFilename(String fileName) {
-        return hasValidSuffix(fileName)
-                && fileName.startsWith(this.esMigrationPrefix);
+        return hasValidSuffix(fileName) && fileName.startsWith(this.esMigrationPrefix);
     }
 }

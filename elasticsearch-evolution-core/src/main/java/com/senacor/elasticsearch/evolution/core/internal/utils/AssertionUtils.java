@@ -13,30 +13,18 @@ public class AssertionUtils {
     }
 
     public static String requireNotEmpty(String obj, String message, Object... args) {
-        if (Objects.requireNonNull(obj, message).isEmpty()) {
-            throw new IllegalStateException(message.formatted(args));
-        }
-        return obj;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static String requireNotBlank(String obj, String message, Object... args) {
-        if (Objects.requireNonNull(obj, message).trim().isEmpty()) {
-            throw new IllegalStateException(message.formatted(args));
-        }
-        return obj;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Collection<?> requireNotEmpty(Collection<?> obj, String message, Object... args) {
-        if (Objects.requireNonNull(obj, message).isEmpty()) {
-            throw new IllegalStateException(message.formatted(args));
-        }
-        return obj;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> T requireCondition(T value, Predicate<T> predicate, String message, Object... args) {
-        if (!predicate.test(value)) {
-            throw new IllegalStateException(message.formatted(args));
-        }
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

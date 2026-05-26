@@ -16,18 +16,17 @@
 package com.senacor.elasticsearch.evolution.core.api.migration;
 
 import com.senacor.elasticsearch.evolution.core.api.MigrationException;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
 import static com.senacor.elasticsearch.evolution.core.internal.utils.AssertionUtils.requireNotBlank;
 
 /**
  * A version of a migration.
  */
 public final class MigrationVersion implements Comparable<MigrationVersion> {
+
     /**
      * Compiled pattern for matching proper version format
      */
@@ -51,7 +50,7 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      */
     @SuppressWarnings("ConstantConditions")
     public static MigrationVersion fromVersion(String version) {
-        return new MigrationVersion(version);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -60,12 +59,9 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      * @param version The version in one of the following formats: 6, 6.0, 005, 1.2.3.4, 201004200021, 6_0.
      */
     public MigrationVersion(String version) {
-        String normalizedVersion = requireNotBlank(version, "version must not be blank")
-                .replace('_', '.');
+        String normalizedVersion = requireNotBlank(version, "version must not be blank").replace('_', '.');
         this.versionParts = tokenize(normalizedVersion);
-        this.displayText = versionParts.stream()
-                .map(Object::toString)
-                .collect(Collectors.joining("."));
+        this.displayText = versionParts.stream().map(Object::toString).collect(Collectors.joining("."));
     }
 
     /**
@@ -73,29 +69,24 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      */
     @Override
     public String toString() {
-        return displayText;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return Numeric version as String
      */
     public String getVersion() {
-        return displayText;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-
-        MigrationVersion version1 = (MigrationVersion) o;
-
-        return compareTo(version1) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return versionParts == null ? 0 : versionParts.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,7 +96,7 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      * @return {@code true} if this version is equal or newer, {@code false} if it is older.
      */
     public boolean isAtLeast(String otherVersion) {
-        return compareTo(MigrationVersion.fromVersion(otherVersion)) >= 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,7 +106,7 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      * @return {@code true} if this version is newer, {@code false} if it is not.
      */
     public boolean isNewerThan(String otherVersion) {
-        return compareTo(MigrationVersion.fromVersion(otherVersion)) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,7 +116,7 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      * @return {@code true} if this major version is newer, {@code false} if it is not.
      */
     public boolean isMajorNewerThan(String otherVersion) {
-        return isMajorNewerThan(MigrationVersion.fromVersion(otherVersion));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -135,50 +126,34 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
      * @return {@code true} if this major version is newer, {@code false} if it is not.
      */
     public boolean isMajorNewerThan(MigrationVersion otherVersion) {
-        return getMajor().compareTo(otherVersion.getMajor()) > 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The major version.
      */
     public Integer getMajor() {
-        return versionParts.get(0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The major version as a string.
      */
     public String getMajorAsString() {
-        return versionParts.get(0).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The minor version as a string.
      */
     public String getMinorAsString() {
-        if (versionParts.size() == 1) {
-            return "0";
-        }
-        return versionParts.get(1).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("NullableProblems")
     @Override
     public int compareTo(MigrationVersion o) {
-        if (o == null) {
-            return 1;
-        }
-
-        final List<Integer> parts1 = versionParts;
-        final List<Integer> parts2 = o.versionParts;
-        int largestNumberOfParts = Math.max(parts1.size(), parts2.size());
-        for (int i = 0; i < largestNumberOfParts; i++) {
-            final int compared = getOrZero(parts1, i).compareTo(getOrZero(parts2, i));
-            if (compared != 0) {
-                return compared;
-            }
-        }
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Integer getOrZero(List<Integer> elements, int i) {
@@ -198,9 +173,7 @@ public final class MigrationVersion implements Comparable<MigrationVersion> {
                 parts.add(Integer.valueOf(part));
             }
         } catch (NumberFormatException e) {
-            throw new MigrationException(
-                    "Invalid version containing non-numeric characters. Only 0..9 and . are allowed. Invalid version: "
-                            + str);
+            throw new MigrationException("Invalid version containing non-numeric characters. Only 0..9 and . are allowed. Invalid version: " + str);
         }
         for (int i = parts.size() - 1; i > 0; i--) {
             if (!parts.get(i).equals(0)) {

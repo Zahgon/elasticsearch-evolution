@@ -5,7 +5,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.core.Ordered;
-
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -25,14 +24,11 @@ public class ElasticsearchEvolutionInitializer implements InitializingBean, Orde
 
     @Override
     public void afterPropertiesSet() throws Exception {
-        long startTimeStamp = System.currentTimeMillis();
-        int sucessfullExecutedScriots = elasticsearchEvolution.migrate();
-        logger.info("ElasticsearchEvolution executed successfully {} migration scripts in {} ms",
-                sucessfullExecutedScriots, System.currentTimeMillis() - startTimeStamp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int getOrder() {
-        return Ordered.HIGHEST_PRECEDENCE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

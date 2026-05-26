@@ -12,13 +12,11 @@ import com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestRespons
 import lombok.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-
 import static com.senacor.elasticsearch.evolution.core.internal.utils.AssertionUtils.requireNotBlank;
 import static com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestClient.APPLICATION_JSON_UTF8;
 import static com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestClient.HEADER_NAME_CONTENT_TYPE;
@@ -31,21 +29,24 @@ import static java.util.Objects.requireNonNull;
 public class HistoryRepositoryImpl implements HistoryRepository {
 
     private static final Logger logger = LoggerFactory.getLogger(HistoryRepositoryImpl.class);
+
     private static final String INTERNAL_LOCK_VERSION = "0.1";
+
     private static final MigrationVersion INTERNAL_VERSIONS = MigrationVersion.fromVersion("0");
+
     static final String INDEX_TYPE_DOC = "_doc";
 
     private final EvolutionRestClient<?> restClient;
+
     private final String historyIndex;
+
     private final MigrationScriptProtocolMapper migrationScriptProtocolMapper;
+
     private final int querySize;
+
     private final ObjectMapper objectMapper;
 
-    public HistoryRepositoryImpl(EvolutionRestClient<?> restClient,
-                                 String historyIndex,
-                                 MigrationScriptProtocolMapper migrationScriptProtocolMapper,
-                                 int querySize,
-                                 ObjectMapper objectMapper) {
+    public HistoryRepositoryImpl(EvolutionRestClient<?> restClient, String historyIndex, MigrationScriptProtocolMapper migrationScriptProtocolMapper, int querySize, ObjectMapper objectMapper) {
         this.restClient = requireNonNull(restClient, "restClient must not be null");
         this.historyIndex = requireNotBlank(historyIndex, "historyIndex must not be blank: %s", historyIndex);
         this.migrationScriptProtocolMapper = requireNonNull(migrationScriptProtocolMapper, "migrationScriptProtocolMapper must not be null");
@@ -55,160 +56,42 @@ public class HistoryRepositoryImpl implements HistoryRepository {
 
     @Override
     public NavigableSet<MigrationScriptProtocol> findAll() throws MigrationException {
-        try {
-            final EvolutionRestResponse searchResponse = restClient.execute(POST,
-                    "/" + historyIndex + "/_search",
-                    Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8),
-                    indicesOptions(IndexOptions.lenientExpandOpen()),
-                    "{\"size\":" + querySize + "}");
-            final Optional<String> bodyAsString = searchResponse.body();
-            logger.debug("findAll res: {} (body={})", searchResponse, bodyAsString);
-            validateHttpStatusIs2xx(searchResponse, "findAll");
-
-            final SearchResponse body = objectMapper.readValue(bodyAsString.orElse(null), SearchResponse.class);
-
-            // map and order
-            return body.getHits().getHitList().stream()
-                    .map(Hit::getSource)
-                    .map(migrationScriptProtocolMapper::mapFromMap)
-                    // filter protocols with 0 major version, because they are used internal
-                    .filter(protocol -> protocol.getVersion().isMajorNewerThan(INTERNAL_VERSIONS))
-                    .collect(Collectors.toCollection(TreeSet::new));
-        } catch (IOException e) {
-            throw new MigrationException("findAll failed!", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void saveOrUpdate(MigrationScriptProtocol migrationScriptProtocol) throws MigrationException {
-        try {
-            final String id = requireNonNull(migrationScriptProtocol.getVersion(), "migrationScriptProtocol.version must not be null").getVersion();
-            final Map<String, Object> source = migrationScriptProtocolMapper.mapToMap(migrationScriptProtocol);
-            final EvolutionRestResponse res = restClient.execute(PUT,
-                    "/" + historyIndex + "/_doc/" + id,
-                    Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8),
-                    null,
-                    objectMapper.writeValueAsString(source));
-
-            if (logger.isDebugEnabled()) {
-                logger.debug("saveOrUpdate res: {} (body={})", res.asString(), res.body());
-            }
-            validateHttpStatusIs2xx(res, "saveOrUpdate");
-        } catch (IOException e) {
-            throw new MigrationException("saveOrUpdate of '%s' failed!".formatted(migrationScriptProtocol), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isLocked() throws MigrationException {
-        try {
-            refresh(historyIndex);
-
-            final String countQuery = "{\"query\":{\"term\":{\"" + MigrationScriptProtocolMapper.LOCKED_FIELD_NAME + "\":{\"value\":true}}}}";
-            final long count = executeCountRequest(Optional.of(countQuery));
-
-            if (count == 0L) {
-                logger.debug("index '{}' is not locked: no locked documents in index.", historyIndex);
-                return false;
-            }
-
-            logger.debug("index '{}' is locked: {} locked documents found.", historyIndex, count);
-            return true;
-        } catch (IOException e) {
-            throw new MigrationException("isLocked check failed!", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private long executeCountRequest(Optional<String> countQuery) throws IOException {
-        final EvolutionRestResponse countResponse = restClient.execute(POST,
-                "/" + historyIndex + "/_count",
-                countQuery.isPresent()
-                        ? Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8)
-                        : null,
-                indicesOptions(IndexOptions.lenientExpandOpen()),
-                countQuery.orElse(null));
-
+        final EvolutionRestResponse countResponse = restClient.execute(POST, "/" + historyIndex + "/_count", countQuery.isPresent() ? Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8) : null, indicesOptions(IndexOptions.lenientExpandOpen()), countQuery.orElse(null));
         validateHttpStatusIs2xx(countResponse, "isLocked");
-
         final JsonNode countResBody = objectMapper.readTree(countResponse.body().orElseThrow(() -> new IllegalStateException("count response body must be present")));
         return countResBody.get("count").asLong();
     }
 
     @Override
     public boolean lock() {
-        try {
-            final long countAll = executeCountRequest(Optional.empty());
-            if (countAll == 0L) {
-                saveOrUpdate(new MigrationScriptProtocol()
-                        .setVersion(INTERNAL_LOCK_VERSION)
-                        .setScriptName("-")
-                        .setDescription("lock entry")
-                        .setExecutionRuntimeInMillis(0)
-                        .setSuccess(true)
-                        .setChecksum(0)
-                        .setExecutionTimestamp(OffsetDateTime.now())
-                        .setIndexName(historyIndex)
-                        .setLocked(true));
-            } else {
-                executeLockRequest(true, "lock");
-            }
-            return true;
-        } catch (IOException e) {
-            logger.warn("lock failed", e);
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean unlock() {
-        try {
-            refresh(historyIndex);
-
-            final Map<String, String> urlParams = new HashMap<>(indicesOptions(IndexOptions.lenientExpandOpen()));
-            urlParams.put("requests_per_second", "-1");
-            urlParams.put("refresh", "true");
-            String body = "{\"script\":{" +
-                    "\"source\":\"ctx.op = \\\"delete\\\"\"," +
-                    "\"lang\":\"painless\"}," +
-                    "\"size\":1000," +
-                    "\"query\":{\"term\":{\"" + MigrationScriptProtocolMapper.VERSION_FIELD_NAME + "\":{\"value\":\"" + INTERNAL_LOCK_VERSION + "\"}}}}";
-
-            final EvolutionRestResponse deleteInternalLockRes = restClient.execute(POST,
-                    "/" + historyIndex + "/_update_by_query",
-                    Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8),
-                    urlParams,
-                    body);
-
-            if (logger.isDebugEnabled()) {
-                logger.debug("unlock.deleteLockEntry res: {} (body={})", deleteInternalLockRes.asString(), deleteInternalLockRes.body());
-            }
-
-            executeLockRequest(false, "unlock.removeLock");
-            return true;
-        } catch (IOException e) {
-            logger.warn("unlock failed", e);
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void executeLockRequest(boolean lock, String debugContext) throws IOException {
         final Map<String, String> urlParams = new HashMap<>(indicesOptions(IndexOptions.lenientExpandOpen()));
         urlParams.put("requests_per_second", "-1");
         urlParams.put("refresh", "true");
-        String body = "{\"script\":" +
-                "{\"source\":\"ctx._source." + MigrationScriptProtocolMapper.LOCKED_FIELD_NAME + " = params.lock\"," +
-                "\"lang\":\"painless\"," +
-                "\"params\":{\"lock\":" + lock + "}" +
-                "}," +
-                "\"size\":1000," +
-                "\"query\":{\"term\":{\"" + MigrationScriptProtocolMapper.LOCKED_FIELD_NAME + "\":{\"value\":" + !lock + "}}}}";
-
-        final EvolutionRestResponse updateByQueryResponse = restClient.execute(POST,
-                "/" + historyIndex + "/_update_by_query",
-                Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8),
-                urlParams,
-                body);
-
+        String body = "{\"script\":" + "{\"source\":\"ctx._source." + MigrationScriptProtocolMapper.LOCKED_FIELD_NAME + " = params.lock\"," + "\"lang\":\"painless\"," + "\"params\":{\"lock\":" + lock + "}" + "}," + "\"size\":1000," + "\"query\":{\"term\":{\"" + MigrationScriptProtocolMapper.LOCKED_FIELD_NAME + "\":{\"value\":" + !lock + "}}}}";
+        final EvolutionRestResponse updateByQueryResponse = restClient.execute(POST, "/" + historyIndex + "/_update_by_query", Map.of(HEADER_NAME_CONTENT_TYPE, APPLICATION_JSON_UTF8), urlParams, body);
         if (logger.isDebugEnabled()) {
             logger.debug("{} res: {} (body={})", debugContext, updateByQueryResponse.asString(), updateByQueryResponse.body());
         }
@@ -216,29 +99,7 @@ public class HistoryRepositoryImpl implements HistoryRepository {
 
     @Override
     public boolean createIndexIfAbsent() throws MigrationException {
-        try {
-            EvolutionRestResponse existsRes = restClient.execute(HEAD, "/" + historyIndex);
-            boolean exists = 200 == existsRes.statusCode();
-            if (exists) {
-                logger.debug("Elasticsearch-Evolution history index '{}' already exists.", historyIndex);
-                return false;
-            }
-
-            if (logger.isDebugEnabled()) {
-                logger.debug("Elasticsearch-Evolution history index '{}' does not yet exists. Res={}", historyIndex, existsRes.asString());
-            }
-
-            // create index
-            EvolutionRestResponse createRes = restClient.execute(PUT, "/" + historyIndex);
-            if (hasNotStatusCode2xx(createRes)) {
-                throw new IllegalStateException("Could not create Elasticsearch-Evolution history index '" + historyIndex +
-                        "'. Create res=" + createRes.asString() + " (body=" + createRes.body() + ")");
-            }
-            logger.debug("created Elasticsearch-Evolution history index '{}'", historyIndex);
-            return true;
-        } catch (IOException e) {
-            throw new MigrationException("createIndexIfAbsent failed!", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean hasNotStatusCode2xx(EvolutionRestResponse response) {
@@ -254,9 +115,7 @@ public class HistoryRepositoryImpl implements HistoryRepository {
     }
 
     void validateHttpStatusIs2xx(int statusCode, String description) throws MigrationException {
-        if (isNotStatusCode2xx(statusCode)) {
-            throw new MigrationException("%s - response status is not OK: %s".formatted(description, statusCode));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -264,17 +123,7 @@ public class HistoryRepositoryImpl implements HistoryRepository {
      * This is a bit like a flush in JPA.
      */
     void refresh(String... indices) {
-        try {
-            EvolutionRestResponse res = restClient.execute(GET,
-                    "/" + expandIndicesForUrl(indices) + "/_refresh",
-                    null,
-                    indicesOptions(IndexOptions.lenientExpandOpen()),
-                    null);
-
-            validateHttpStatusIs2xx(res, "refresh");
-        } catch (IOException e) {
-            throw new MigrationException("refresh failed!", e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private String expandIndicesForUrl(String... indices) {
@@ -307,21 +156,17 @@ public class HistoryRepositoryImpl implements HistoryRepository {
      */
     private static final class IndexOptions {
 
-        private static final IndexOptions LENIENT_EXPAND_OPEN = new IndexOptions(
-                true,
-                true,
-                true,
-                false);
+        private static final IndexOptions LENIENT_EXPAND_OPEN = new IndexOptions(true, true, true, false);
 
         private final boolean ignoreUnavailable;
+
         private final boolean allowNoIndices;
+
         private final boolean expandWildcardsOpen;
+
         private final boolean expandWildcardsClosed;
 
-        public IndexOptions(boolean ignoreUnavailable,
-                            boolean allowNoIndices,
-                            boolean expandWildcardsOpen,
-                            boolean expandWildcardsClosed) {
+        public IndexOptions(boolean ignoreUnavailable, boolean allowNoIndices, boolean expandWildcardsOpen, boolean expandWildcardsClosed) {
             this.ignoreUnavailable = ignoreUnavailable;
             this.allowNoIndices = allowNoIndices;
             this.expandWildcardsOpen = expandWildcardsOpen;
@@ -329,46 +174,54 @@ public class HistoryRepositoryImpl implements HistoryRepository {
         }
 
         public static IndexOptions lenientExpandOpen() {
-            return LENIENT_EXPAND_OPEN;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean ignoreUnavailable() {
-            return ignoreUnavailable;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean allowNoIndices() {
-            return allowNoIndices;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean expandWildcardsOpen() {
-            return expandWildcardsOpen;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public boolean expandWildcardsClosed() {
-            return expandWildcardsClosed;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     @Value
     static class SearchResponse {
+
         long took;
+
         @JsonProperty("timed_out")
         boolean timedOut;
+
         Hits hits;
     }
 
     @Value
     static class Hits {
+
         TotalHits total;
+
         @JsonProperty("max_score")
         BigDecimal maxScore;
+
         @JsonProperty("hits")
         List<Hit> hitList;
     }
 
     @Value
     static class TotalHits {
+
         long value;
+
         /**
          * Values of relation:
          * - "eq" = Accurate
@@ -379,8 +232,10 @@ public class HistoryRepositoryImpl implements HistoryRepository {
 
     @Value
     static class Hit {
+
         @JsonProperty("_id")
         String id;
+
         @JsonProperty("_source")
         Map<String, Object> source;
     }

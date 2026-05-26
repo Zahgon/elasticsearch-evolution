@@ -8,7 +8,6 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch.generic.*;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
@@ -27,33 +26,12 @@ public class EvolutionOpenSearchGenericClient implements EvolutionRestClient<Ope
     }
 
     @Override
-    public EvolutionRestResponse execute(@NonNull HttpMethod method,
-                                         @NonNull String endpoint,
-                                         Map<String, String> headers,
-                                         Map<String, String> urlParams,
-                                         String body) throws IOException {
-        Collection<Map.Entry<String, String>> requestHeaders = Optional.ofNullable(headers)
-                .map(Map::entrySet)
-                .orElse(Set.of());
-        Map<String, String> parameters = null == urlParams
-                ? Map.of()
-                : urlParams;
-        Body genericBody = null == body
-                ? null
-                : Body.from(body.getBytes(StandardCharsets.UTF_8), getContentType(headers).orElse(null));
-
-        final Request request = Requests.create(method.name(), endpoint, requestHeaders, parameters, genericBody);
-
-        try (final Response response = openSearchGenericClient.execute(request)) {
-            return new EvolutionRestResponseImpl(response.getStatus(),
-                    Optional.ofNullable(response.getReason()),
-                    response.getBody()
-                            .map(Body::bodyAsString));
-        }
+    public EvolutionRestResponse execute(@NonNull HttpMethod method, @NonNull String endpoint, Map<String, String> headers, Map<String, String> urlParams, String body) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public OpenSearchGenericClient getUnderlyingClient() {
-        return openSearchGenericClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

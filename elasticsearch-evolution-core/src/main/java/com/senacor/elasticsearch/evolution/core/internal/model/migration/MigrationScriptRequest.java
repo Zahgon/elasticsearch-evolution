@@ -3,7 +3,6 @@ package com.senacor.elasticsearch.evolution.core.internal.model.migration;
 import com.senacor.elasticsearch.evolution.rest.abstraction.HttpMethod;
 import lombok.Getter;
 import lombok.ToString;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -44,60 +43,44 @@ public final class MigrationScriptRequest implements MigrationRequest {
     private StringBuilder body = new StringBuilder();
 
     public MigrationScriptRequest setHttpMethod(HttpMethod httpMethod) {
-        this.httpMethod = httpMethod;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptRequest setPath(String path) {
-        this.path = path;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptRequest setHttpHeader(Map<String, String> httpHeader) {
-        this.httpHeader = httpHeader;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptRequest addHttpHeader(String header, String value) {
-        this.httpHeader.put(header, value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public String getBody() {
-        return body.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptRequest setBody(String body) {
-        this.body = new StringBuilder(body);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public MigrationScriptRequest addToBody(String bodyPart) {
-        this.body.append(bodyPart);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(httpMethod, path, httpHeader, body);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        final MigrationScriptRequest other = (MigrationScriptRequest) obj;
-        return Objects.equals(this.httpMethod, other.httpMethod)
-                && Objects.equals(this.path, other.path)
-                && Objects.equals(this.httpHeader, other.httpHeader)
-                && Objects.equals(this.body.toString(), other.body.toString());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isBodyEmpty() {
-        return body.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

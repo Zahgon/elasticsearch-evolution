@@ -21,10 +21,8 @@ import com.senacor.elasticsearch.evolution.core.internal.model.migration.RawMigr
 import com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.util.Collection;
 import java.util.List;
-
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -47,10 +45,13 @@ public class ElasticsearchEvolution {
     private static final Logger logger = LoggerFactory.getLogger(ElasticsearchEvolution.class);
 
     private final ElasticsearchEvolutionConfig config;
+
     private final EvolutionRestClient<?> restClient;
 
     private final MigrationScriptReader migrationScriptReader;
+
     private final MigrationScriptParser migrationScriptParser;
+
     private final MigrationService migrationService;
 
     /**
@@ -67,7 +68,7 @@ public class ElasticsearchEvolution {
      * @return A new configuration from which ElasticsearchEvolution can be loaded.
      */
     public static ElasticsearchEvolutionConfigImpl configure() {
-        return new ElasticsearchEvolutionConfigImpl();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -76,22 +77,15 @@ public class ElasticsearchEvolution {
      * @param elasticsearchEvolutionConfig configuration
      * @param restClient                   REST client to interact with Elasticsearch
      */
-    public ElasticsearchEvolution(ElasticsearchEvolutionConfig elasticsearchEvolutionConfig,
-                                  EvolutionRestClient<?> restClient) {
-        this.config = requireNonNull(elasticsearchEvolutionConfig, "elasticsearchEvolutionConfig must not be null")
-                .validate();
+    public ElasticsearchEvolution(ElasticsearchEvolutionConfig elasticsearchEvolutionConfig, EvolutionRestClient<?> restClient) {
+        this.config = requireNonNull(elasticsearchEvolutionConfig, "elasticsearchEvolutionConfig must not be null").validate();
         this.restClient = requireNonNull(restClient, "restClient must not be null");
-
         this.migrationScriptReader = createMigrationScriptReader();
         this.migrationScriptParser = createMigrationScriptParser();
         this.migrationService = createMigrationService();
-
         if (logger.isInfoEnabled()) {
-            String restClientInfo = this.getConfig().isEnabled()
-                    ? this.getRestClient().info()
-                    : this.getRestClient().getClass().getName();
-            logger.info("Created ElasticsearchEvolution with config='{}' and client='{}'",
-                    this.getConfig(), restClientInfo);
+            String restClientInfo = this.getConfig().isEnabled() ? this.getRestClient().info() : this.getRestClient().getClass().getName();
+            logger.info("Created ElasticsearchEvolution with config='{}' and client='{}'", this.getConfig(), restClientInfo);
         }
     }
 
@@ -103,26 +97,7 @@ public class ElasticsearchEvolution {
      * @throws MigrationException when the migration failed.
      */
     public int migrate() throws MigrationException {
-        if (getConfig().isEnabled()) {
-            logger.info("start migration...");
-            logger.info("reading migration scripts...");
-            Collection<RawMigrationScript<?>> rawMigrationScripts = migrationScriptReader.read();
-            if (rawMigrationScripts.size() > getConfig().getHistoryMaxQuerySize()) {
-                throw new MigrationException("configured historyMaxQuerySize of '%s' is too low for the number of migration scripts of '%s'".formatted(
-                        getConfig().getHistoryMaxQuerySize(), rawMigrationScripts.size()));
-            }
-
-            logger.info("parsing migration scripts...");
-            Collection<ParsedMigration<?>> parsedMigrations = migrationScriptParser.parse(rawMigrationScripts);
-            logger.info("execute migration scripts...");
-            List<MigrationScriptProtocol> executedScripts = migrationService.executePendingScripts(parsedMigrations);
-            return (int) executedScripts.stream()
-                    .filter(MigrationScriptProtocol::isSuccess)
-                    .count();
-        } else {
-            logger.debug("elasticsearch-evolution is not enabled");
-            return 0;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,80 +112,34 @@ public class ElasticsearchEvolution {
      * @throws ValidateException when the validation failed.
      */
     public void validate() throws ValidateException {
-        if (getConfig().isEnabled()) {
-            logger.info("start validate...");
-            logger.info("reading migration scripts...");
-            Collection<RawMigrationScript<?>> rawMigrationScripts = migrationScriptReader.read();
-            if (rawMigrationScripts.size() > getConfig().getHistoryMaxQuerySize()) {
-                throw new ValidateException("configured historyMaxQuerySize of '%s' is too low for the number of migration scripts of '%s'".formatted(
-                        getConfig().getHistoryMaxQuerySize(), rawMigrationScripts.size()));
-            }
-
-            logger.info("parsing migration scripts...");
-            Collection<ParsedMigration<?>> parsedMigrations = migrationScriptParser.parse(rawMigrationScripts);
-            logger.info("validating migration scripts...");
-            try {
-                List<ParsedMigration<?>> pendingScriptsToBeExecuted = migrationService.getPendingScriptsToBeExecuted(parsedMigrations);
-
-                if (!pendingScriptsToBeExecuted.isEmpty()) {
-                    throw new ValidateException(pendingScriptsToBeExecuted.stream()
-                            .map(ParsedMigration::getFileNameInfo)
-                            .toList());
-                }
-            } catch (MigrationException migrationException) {
-                throw new ValidateException("Validation failed: " + migrationException.getMessage(), migrationException);
-            }
-            logger.info("validate succeeded");
-        } else {
-            logger.debug("elasticsearch-evolution is not enabled");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected ElasticsearchEvolutionConfig getConfig() {
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected EvolutionRestClient<?> getRestClient() {
-        return restClient;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    protected ObjectMapper createObjectMapper(){
-        return new ObjectMapper()
-                // not all search response properties are mapped, so they must be ignored
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    protected ObjectMapper createObjectMapper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MigrationScriptParser createMigrationScriptParser() {
-        return new MigrationScriptParserImpl(
-                getConfig().getEsMigrationPrefix(),
-                getConfig().getEsMigrationSuffixes(),
-                getConfig().getPlaceholders(),
-                getConfig().getPlaceholderPrefix(),
-                getConfig().getPlaceholderSuffix(),
-                getConfig().isPlaceholderReplacement(),
-                getConfig().getLineSeparator()
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MigrationScriptReader createMigrationScriptReader() {
-        return new MigrationScriptReaderImpl(getConfig());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected HistoryRepository createHistoryRepository() {
-        return new HistoryRepositoryImpl(
-                getRestClient(),
-                getConfig().getHistoryIndex(),
-                new MigrationScriptProtocolMapper(),
-                getConfig().getHistoryMaxQuerySize(),
-                createObjectMapper());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected MigrationService createMigrationService() {
-        return new MigrationServiceImpl(
-                createHistoryRepository(),
-                1_000,
-                10_000,
-                getRestClient(),
-                getConfig());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

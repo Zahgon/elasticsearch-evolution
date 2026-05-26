@@ -36,17 +36,14 @@ public class ParsedMigration<T extends MigrationRequest> {
     private T migrationRequest;
 
     public ParsedMigration<T> setFileNameInfo(FileNameInfo fileNameInfo) {
-        this.fileNameInfo = fileNameInfo;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ParsedMigration<T> setChecksum(int checksum) {
-        this.checksum = checksum;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ParsedMigration<T> setMigrationRequest(T migrationScriptRequest) {
-        this.migrationRequest = migrationScriptRequest;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

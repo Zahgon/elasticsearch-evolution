@@ -22,7 +22,6 @@ public interface EvolutionRestResponse {
     Optional<String> body() throws IOException;
 
     default String asString() {
-        return "Response{statusCode=" + statusCode() +
-                ", statusReasonPhrase=" + statusReasonPhrase().orElse(null) + "}";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

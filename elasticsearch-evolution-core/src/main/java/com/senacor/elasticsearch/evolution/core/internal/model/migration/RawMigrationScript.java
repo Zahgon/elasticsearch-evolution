@@ -24,17 +24,15 @@ public class RawMigrationScript<T extends MigrationContent> {
     private T content;
 
     public RawMigrationScript<T> setFileName(String fileName) {
-        this.fileName = fileName;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public RawMigrationScript<T> setContent(T content) {
-        this.content = content;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "filename: " + fileName + ", content: " + content;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

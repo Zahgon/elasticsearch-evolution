@@ -20,19 +20,20 @@ import com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestClient;
  * Implementations must provide a public no-args constructor
  */
 public interface JavaMigration {
+
     /**
      * @return The version and description of the schema or <code>null</code> if the default behavior should be applied to retrieve
      * these information from the class name.
      */
     default JavaMigrationMetadata getMetadata() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * @return The checksum of this migration.
      */
     default int getChecksum() {
-        return 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**

@@ -8,11 +8,9 @@ import com.senacor.elasticsearch.evolution.rest.abstraction.EvolutionRestClient;
 import lombok.Getter;
 import lombok.NonNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-
 import static com.senacor.elasticsearch.evolution.core.internal.utils.AssertionUtils.*;
 import static java.util.Objects.requireNonNull;
 
@@ -42,8 +40,7 @@ public class ElasticsearchEvolutionConfigImpl implements ElasticsearchEvolutionC
      * order them.
      */
     @Getter
-    private List<String> locations = new ArrayList<>(
-            Collections.singletonList("classpath:es/migration"));
+    private List<String> locations = new ArrayList<>(Collections.singletonList("classpath:es/migration"));
 
     /**
      * Encoding of migration files.
@@ -81,8 +78,7 @@ public class ElasticsearchEvolutionConfigImpl implements ElasticsearchEvolutionC
      * File name suffix(es) for ES migrations.
      */
     @Getter
-    private List<String> esMigrationSuffixes = new ArrayList<>(
-            Collections.singleton(".http"));
+    private List<String> esMigrationSuffixes = new ArrayList<>(Collections.singleton(".http"));
 
     /**
      * Placeholders and their replacements to apply to migration scripts.
@@ -158,7 +154,6 @@ public class ElasticsearchEvolutionConfigImpl implements ElasticsearchEvolutionC
     @Getter
     private ClassProvider<JavaMigration> javaMigrationClassProvider;
 
-
     /**
      * Loads this configuration into a new ElasticsearchEvolution instance.
      *
@@ -166,7 +161,7 @@ public class ElasticsearchEvolutionConfigImpl implements ElasticsearchEvolutionC
      * @return The new fully-configured ElasticsearchEvolution instance.
      */
     public ElasticsearchEvolution load(EvolutionRestClient<?> restClient) {
-        return new ElasticsearchEvolution(this, restClient);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -178,157 +173,87 @@ public class ElasticsearchEvolutionConfigImpl implements ElasticsearchEvolutionC
      */
     @Override
     public ElasticsearchEvolutionConfig validate() throws IllegalStateException, NullPointerException {
-        if (enabled) {
-            requireNotEmpty(locations, "locations must not be empty");
-            requireNonNull(encoding, "encoding must not be null");
-            requireNotBlank(esMigrationPrefix, "esMigrationPrefix must not be empty");
-            requireNotEmpty(esMigrationSuffixes, "esMigrationSuffixes must not be empty");
-            requireNotBlank(defaultContentType, "defaultContentType must not be empty");
-            if (placeholderReplacement) {
-                requireNonNull(placeholders, "placeholders must not be null");
-                requireNotBlank(placeholderPrefix, "placeholderPrefix must not be empty");
-                requireNotBlank(placeholderSuffix, "placeholderSuffix must not be empty");
-                placeholders.forEach((name, value) -> {
-                    requireCondition(name, s -> !s.contains(placeholderPrefix),
-                            "placeholder name '%s' must not contain placeholderPrefix '%s'", name, placeholderPrefix);
-                    requireCondition(name, s -> !s.contains(placeholderSuffix),
-                            "placeholder name '%s' must not contain placeholderSuffix '%s'", name, placeholderSuffix);
-                    requireCondition(value, s -> !s.contains(placeholderPrefix),
-                            "placeholder value '%s' must not contain placeholderPrefix '%s'", value, placeholderPrefix);
-                    requireCondition(value, s -> !s.contains(placeholderSuffix),
-                            "placeholder value '%s' must not contain placeholderSuffix '%s'", value, placeholderSuffix);
-                });
-            }
-            requireNotBlank(historyIndex, "historyIndex must not be empty");
-            requireCondition(historyMaxQuerySize, size -> size > 0, "historyMaxQuerySize value '%s' must be greater than 0", historyMaxQuerySize);
-            final MigrationVersion baseline;
-            try {
-                baseline = MigrationVersion.fromVersion(baselineVersion);
-            } catch (RuntimeException e) {
-                throw new IllegalArgumentException("baselineVersion is invalid", e);
-            }
-            requireCondition(baseline, version -> version.isAtLeast("1"), "baselineVersion '%s' must be at least 1", baseline);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setLocations(List<String> locations) {
-        this.locations = locations;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setEncoding(Charset encoding) {
-        this.encoding = encoding;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setLineSeparator(String lineSeparator) {
-        this.lineSeparator = lineSeparator;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setDefaultContentType(String defaultContentType) {
-        this.defaultContentType = defaultContentType;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setHistoryIndex(String historyIndex) {
-        this.historyIndex = historyIndex;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setPlaceholders(Map<String, String> placeholders) {
-        this.placeholders = placeholders;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setPlaceholderPrefix(String placeholderPrefix) {
-        this.placeholderPrefix = placeholderPrefix;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setPlaceholderSuffix(String placeholderSuffix) {
-        this.placeholderSuffix = placeholderSuffix;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setPlaceholderReplacement(boolean placeholderReplacement) {
-        this.placeholderReplacement = placeholderReplacement;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setEsMigrationPrefix(String esMigrationPrefix) {
-        this.esMigrationPrefix = esMigrationPrefix;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setEsMigrationSuffixes(List<String> esMigrationSuffixes) {
-        this.esMigrationSuffixes = esMigrationSuffixes;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setHistoryMaxQuerySize(int historyMaxQuerySize) {
-        this.historyMaxQuerySize = historyMaxQuerySize;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setValidateOnMigrate(boolean validateOnMigrate) {
-        this.validateOnMigrate = validateOnMigrate;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setTrimTrailingNewlineInMigrations(boolean trimTrailingNewlineInMigrations) {
-        this.trimTrailingNewlineInMigrations = trimTrailingNewlineInMigrations;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setBaselineVersion(String baselineVersion) {
-        this.baselineVersion = baselineVersion;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setOutOfOrder(boolean outOfOrder) {
-        this.outOfOrder = outOfOrder;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setJavaMigrations(@NonNull List<JavaMigration> javaMigrations) {
-        this.javaMigrations = javaMigrations;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ElasticsearchEvolutionConfigImpl setJavaMigrationClassProvider(ClassProvider<JavaMigration> javaMigrationClassProvider) {
-        this.javaMigrationClassProvider = javaMigrationClassProvider;
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "ElasticsearchEvolutionConfig{" +
-                "enabled=" + enabled +
-                ", locations=" + locations +
-                ", encoding=" + encoding +
-                ", lineSeparator='" + lineSeparator.replace("\n", "\\n").replace("\r", "\\r") + '\'' +
-                ", defaultContentType='" + defaultContentType + '\'' +
-                ", esMigrationPrefix='" + esMigrationPrefix + '\'' +
-                ", esMigrationSuffixes=" + esMigrationSuffixes +
-                ", placeholders=" + placeholders +
-                ", placeholderPrefix='" + placeholderPrefix + '\'' +
-                ", placeholderSuffix='" + placeholderSuffix + '\'' +
-                ", placeholderReplacement=" + placeholderReplacement +
-                ", historyIndex='" + historyIndex + '\'' +
-                ", historyMaxQuerySize=" + historyMaxQuerySize +
-                ", validateOnMigrate=" + validateOnMigrate +
-                ", trimTrailingNewlineInMigrations=" + trimTrailingNewlineInMigrations +
-                ", baselineVersion='" + baselineVersion + '\'' +
-                ", outOfOrder='" + outOfOrder + '\'' +
-                ", javaMigrations='" + javaMigrations + '\'' +
-                ", javaMigrationClassProvider='" + javaMigrationClassProvider + '\'' +
-                '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
